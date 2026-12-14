@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Sistem Manajemen Pertanian</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 920px; margin: 24px auto; padding: 0 16px; color: #2d3748; background: #faf9f6; }
+    .card { border: 1px solid #d8dee4; border-radius: 10px; padding: 18px; margin-bottom: 18px; background: #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+    .auth-card { max-width: 440px; margin: 48px auto; padding: 24px; }
+    .auth-tabs { display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; }
+    .tab-btn { flex: 1; background: #f1f5f9; color: #475569; padding: 9px; border-radius: 6px; font-weight: 600; }
+    .tab-btn.active { background: #d8a7b1; color: #2d2427; }
+    .form-stack { display: flex; flex-direction: column; gap: 10px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    label { font-size: 13px; font-weight: 600; color: #334155; }
+    .error-msg { font-size: 12px; color: #b91c1c; font-weight: 600; min-height: 16px; }
+    input, button { padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+    input.input-invalid { border-color: #b91c1c; background: #fef2f2; }
+    button { background: #d8a7b1; color: #2d2427; font-weight: 600; border: none; cursor: pointer; }
+    button:hover:not(:disabled) { background: #ca919d; }
+    button:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+
+<div id="auth-section" class="card auth-card">
+  <h2 style="margin-top: 0; text-align: center; color: #3f5243;">Sistem Manajemen Pertanian</h2>
+  <div class="auth-tabs">
+    <button type="button" id="tab-login" class="tab-btn active">Login</button>
+    <button type="button" id="tab-register" class="tab-btn">Register</button>
+  </div>
+
+  <!-- Form Login -->
+  <form id="login-form" class="form-stack" novalidate>
+    <div class="form-group">
+      <label for="login_username">Username *</label>
+      <input type="text" id="login_username" placeholder="Minimal 4 karakter" required>
+      <div id="login-user-error" class="error-msg" role="alert"></div>
+    </div>
+    <div class="form-group">
+      <label for="login_password">Password *</label>
+      <input type="password" id="login_password" placeholder="Minimal 8 karakter" required>
+      <div id="login-pass-error" class="error-msg" role="alert"></div>
+    </div>
+    <button type="submit" id="btn-login" style="width: 100%; padding: 10px;">Masuk (Login)</button>
+    <small id="login-feedback-msg" style="font-weight: 600; text-align: center;"></small>
+  </form>
+
+  <!-- Form Register -->
+  <form id="register-form" class="form-stack" style="display: none;" novalidate>
+    <div class="form-group">
+      <label for="reg_username">Username Baru *</label>
+      <input type="text" id="reg_username" placeholder="Minimal 4 karakter" required>
+      <div id="reg-user-error" class="error-msg" role="alert"></div>
+    </div>
+    <div class="form-group">
+      <label for="reg_email">Email *</label>
+      <input type="email" id="reg_email" placeholder="contoh@email.com" required>
+      <div id="reg-email-error" class="error-msg" role="alert"></div>
+    </div>
+    <div class="form-group">
+      <label for="reg_password">Password *</label>
+      <input type="password" id="reg_password" placeholder="Minimal 8 karakter" required>
+      <div id="reg-pass-error" class="error-msg" role="alert"></div>
+    </div>
+    <div class="form-group">
+      <label for="reg_confirm_password">Konfirmasi Password *</label>
+      <input type="password" id="reg_confirm_password" placeholder="Ulangi password" required>
+      <div id="reg-confirm-error" class="error-msg" role="alert"></div>
+    </div>
+    <button type="submit" id="btn-register" style="width: 100%; padding: 10px;">Daftar Akun (Register)</button>
+    <small id="reg-feedback-msg" style="font-weight: 600; text-align: center;"></small>
+  </form>
+</div>
+
+<script type="module" src="assets/js/auth.js"></script>
+</body>
+</html>
