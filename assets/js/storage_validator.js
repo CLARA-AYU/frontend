@@ -257,3 +257,60 @@ export const debounce = (callbackFn, delayMs = 400) => {
     }, delayMs);
   };
 };
+
+export const validatePetaniForm = (fields) => {
+  const {
+    namaInput,
+    noHpInput,
+    alamatInput,
+    namaErr,
+    noHpErr,
+    alamatErr
+  } = fields;
+
+  const setStatus = (input, errEl, msg) => {
+    if (msg) {
+      input.classList.add('input-invalid');
+      errEl.textContent = msg;
+      return false;
+    }
+    input.classList.remove('input-invalid');
+    errEl.textContent = '';
+    return true;
+  };
+
+  const nama = namaInput.value.trim();
+  const isNamaValid = setStatus(
+    namaInput,
+    namaErr,
+    nama.length < 4
+      ? 'Nama petani wajib diisi minimal 4 karakter.'
+      : nama.toLowerCase() === 'admin'
+        ? 'Nama petani tidak boleh menggunakan kata "admin".'
+        : ''
+  );
+
+  const noHp = noHpInput.value.trim();
+  const isHpValid = setStatus(
+    noHpInput,
+    noHpErr,
+    !/^08\d{8,11}$/.test(noHp)
+      ? 'No. HP wajib angka, diawali 08 (10–13 digit).'
+      : ''
+  );
+
+  const alamat = alamatInput.value.trim();
+  const isAlamatValid = setStatus(
+    alamatInput,
+    alamatErr,
+    alamat.length < 4
+      ? 'Alamat wajib diisi minimal 4 karakter.'
+      : ''
+  );
+
+  if (!isNamaValid) namaInput.focus();
+  else if (!isHpValid) noHpInput.focus();
+  else if (!isAlamatValid) alamatInput.focus();
+
+  return isNamaValid && isHpValid && isAlamatValid;
+};

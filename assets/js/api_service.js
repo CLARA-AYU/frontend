@@ -75,6 +75,16 @@ export const fetchPetaniList = async () => {
   return await response.json();
 };
 
+// 0b. CREATE (POST): Tambah Data Petani Baru (Terproteksi authFetch)
+export const createPetani = async (payload) => {
+  const response = await authFetch(`${API_BASE_URL}/petani`, {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  });
+  if (!response.ok) await handleErrorResponse(response, 'Gagal menambah data petani');
+  return await response.json();
+};
+
 // 1. READ: Ambil Daftar Lokasi Lahan (Kategori)
 export const fetchLahanList = async () => {
   const response = await authFetch(`${API_BASE_URL}/lahan`, { method: 'GET' });

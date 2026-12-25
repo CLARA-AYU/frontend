@@ -1,5 +1,6 @@
 import {
   fetchPetaniList,
+  createPetani,
   fetchLahanList,
   createLahan,
   fetchPaginatedTanaman,
@@ -19,6 +20,7 @@ import {
   loadSearchPreference,
   savePerPagePreference,
   loadPerPagePreference,
+  validatePetaniForm,
   validateLahanForm,
   validateTanamanForm,
   clearFormErrors,
@@ -27,26 +29,37 @@ import {
   clearAuthData
 } from './storage_validator.js';
 
-// Guard halaman: jika belum ada token JWT di localStorage, lempar ke login.html
+//guard
 const initialAuth = loadAuthData();
 if (!initialAuth || !initialAuth.token) {
   window.location.replace('login.html');
+} else if (String(initialAuth.role || '').toLowerCase() !== 'admin') {
+  window.location.replace('katalog.html');
 }
 
-// Inisialisasi state awal dari localStorage agar bertahan saat halaman di-refresh
+const isAdmin = String(initialAuth?.role || '').toLowerCase() === 'admin';
+const TABLE_COLSPAN = isAdmin ? 6 : 5;
+
 let currentPage = 1;
 let perPage = loadPerPagePreference(5);
 let currentSearch = loadSearchPreference();
 let currentLahanFilter = '';
 let lahanMap = {};
 let currentItems = [];
-const TABLE_COLSPAN = 6;
 
 const dashboardSectionEl = document.getElementById('dashboard-section');
+const adminFormSectionEl = document.getElementById('admin-form-section');
+const catalogTitleEl = document.getElementById('catalog-title');
+const userReadonlyNoteEl = document.getElementById('user-readonly-note');
+const thAksiEl = document.getElementById('th-aksi');
 const userBadgeEl = document.getElementById('user-badge');
 const btnLogoutEl = document.getElementById('btn-logout');
 
 const tbodyEl = document.getElementById('product-tbody');
+const petaniFormEl = document.getElementById('petani-form');
+const btnSubmitPetaniEl = document.getElementById('btn-submit-petani');
+const petaniFeedbackEl = document.getElementById('petani-feedback-msg');
+
 const kategoriFormEl = document.getElementById('kategori-form');
 const btnSubmitKategoriEl = document.getElementById('btn-submit-kategori');
 const kategoriFeedbackEl = document.getElementById('kategori-feedback-msg');
@@ -63,6 +76,16 @@ const feedbackEl = document.getElementById('feedback-msg');
 const pageInfoEl = document.getElementById('pagination-info');
 const btnPrev = document.getElementById('btn-prev');
 const btnNext = document.getElementById('btn-next');
+
+// Referensi field & slot error Form Petani
+const petaniFields = {
+  namaInput: document.getElementById('petani_nama'),
+  noHpInput: document.getElementById('petani_no_hp'),
+  alamatInput: document.getElementById('petani_alamat'),
+  namaErr: document.getElementById('petani-nama-error'),
+  noHpErr: document.getElementById('petani-hp-error'),
+  alamatErr: document.getElementById('petani-alamat-error')
+};
 
 // Referensi field & slot error Form Lahan
 const lahanFields = {
@@ -86,13 +109,13 @@ const tanamanFields = {
   jumlahErr: document.getElementById('jumlah-error')
 };
 
-// Logout: hapus token dari localStorage dan pindah ke login.html
+// Logout
 btnLogoutEl.addEventListener('click', () => {
   clearAuthData();
   window.location.href = 'login.html';
 });
 
-// Muat opsi Petani ke dropdown Tambah Lahan
+// Muat opsi Petani ke dropdown Tambah Lahan (khusus admin)
 const loadPetaniOptionsAsync = async () => {
   try {
     const res = await fetchPetaniList();
@@ -108,7 +131,7 @@ const loadPetaniOptionsAsync = async () => {
     });
   } catch (err) {
     console.error('[Fetch Petani Error]', err);
-    lahanFields.petaniInput.innerHTML = '<option value="1">Petani #1</option>';
+    lahanFields.petaniInput.innerHTML = '<option value="">Gagal memuat petani</option>';
   }
 };
 
@@ -119,17 +142,21 @@ const loadLahanOptionsAsync = async () => {
     const lahanList = Array.isArray(res) ? res : (res.data || []);
     lahanMap = {};
 
-    tanamanFields.lahanInput.innerHTML = '<option value="">-- Pilih Kategori (Lahan) --</option>';
+    if (tanamanFields.lahanInput) {
+      tanamanFields.lahanInput.innerHTML = '<option value="">-- Pilih Kategori (Lahan) --</option>';
+    }
     filterLahanEl.innerHTML = '<option value="">Semua Kategori (Lahan)</option>';
 
     lahanList.forEach((lahan) => {
       const namaLahan = lahan.lokasi || lahan.nama_lahan || lahan.nama || `Lahan #${lahan.id}`;
       lahanMap[lahan.id] = namaLahan;
 
-      const optInput = document.createElement('option');
-      optInput.value = lahan.id;
-      optInput.textContent = `${namaLahan} (${lahan.luas_m2 ?? 0} m²)`;
-      tanamanFields.lahanInput.appendChild(optInput);
+      if (tanamanFields.lahanInput) {
+        const optInput = document.createElement('option');
+        optInput.value = lahan.id;
+        optInput.textContent = `${namaLahan} (${lahan.luas_m2 ?? 0} m²)`;
+        tanamanFields.lahanInput.appendChild(optInput);
+      }
 
       const optFilter = document.createElement('option');
       optFilter.value = lahan.id;
@@ -141,11 +168,49 @@ const loadLahanOptionsAsync = async () => {
   }
 };
 
-// 1. Submit Form Lahan dengan Validasi Client-Side sebelum HTTP POST
+// 1A. Submit Form Petani (POST /api/v1/petani — khusus admin)
+petaniFormEl.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!isAdmin) return;
+
+  petaniFeedbackEl.textContent = '';
+  if (!validatePetaniForm(petaniFields)) return;
+
+  btnSubmitPetaniEl.disabled = true;
+  btnSubmitPetaniEl.textContent = 'Menyimpan...';
+
+  const payload = {
+    nama: petaniFields.namaInput.value.trim(),
+    no_hp: petaniFields.noHpInput.value.trim(),
+    alamat: petaniFields.alamatInput.value.trim()
+  };
+
+  try {
+    const res = await createPetani(payload);
+    const createdId = res.data?.id;
+    petaniFeedbackEl.style.color = '#15803d';
+    petaniFeedbackEl.textContent = `✔ ${res.message || 'Data petani berhasil ditambahkan'}${createdId ? ` (ID: #${createdId})` : ''}`;
+    petaniFormEl.reset();
+
+    await loadPetaniOptionsAsync();
+    if (createdId) {
+      lahanFields.petaniInput.value = createdId;
+    }
+  } catch (err) {
+    petaniFeedbackEl.style.color = '#b91c1c';
+    petaniFeedbackEl.textContent = `✖ Gagal: ${err.message}`;
+  } finally {
+    btnSubmitPetaniEl.disabled = false;
+    btnSubmitPetaniEl.textContent = 'POST Petani';
+  }
+});
+
+// 1B. Submit Form Lahan (khusus admin)
 kategoriFormEl.addEventListener('submit', async (event) => {
   event.preventDefault();
-  kategoriFeedbackEl.textContent = '';
+  if (!isAdmin) return;
 
+  kategoriFeedbackEl.textContent = '';
   if (!validateLahanForm(lahanFields)) return;
 
   btnSubmitKategoriEl.disabled = true;
@@ -191,7 +256,7 @@ const resetFormToCreateMode = () => {
   ]);
 };
 
-// 2. Fungsi Utama Pemuatan Katalog dengan UI States
+// 2. Muat Katalog (kolom Aksi hanya dirender jika role === admin)
 const loadCatalogAsync = async () => {
   renderLoadingState(tbodyEl, TABLE_COLSPAN);
   btnPrev.disabled = true;
@@ -223,16 +288,20 @@ const loadCatalogAsync = async () => {
     currentItems.forEach((item) => {
       const namaLahan = lahanMap[item.lahan_id] || `Lahan #${item.lahan_id}`;
       const tr = document.createElement('tr');
+      const aksiCell = isAdmin
+        ? `<td>
+            <button type="button" class="btn-edit" data-id="${item.id}">Edit</button>
+            <button type="button" class="btn-del" data-id="${item.id}">Hapus</button>
+          </td>`
+        : '';
+
       tr.innerHTML = `
         <td>#${item.id}</td>
         <td>${item.nama_tanaman}</td>
         <td><span class="badge">${item.jenis || 'Umum'}</span></td>
         <td>${namaLahan}</td>
         <td>${item.jumlah_pohon ?? 0} pohon</td>
-        <td>
-          <button type="button" class="btn-edit" data-id="${item.id}">Edit</button>
-          <button type="button" class="btn-del" data-id="${item.id}">Hapus</button>
-        </td>
+        ${aksiCell}
       `;
       tbodyEl.appendChild(tr);
     });
@@ -243,11 +312,12 @@ const loadCatalogAsync = async () => {
   }
 };
 
-// 3. Submit Form Tanaman (POST / PUT) dengan Validasi Client-Side
+// 3. Submit Form Tanaman (POST / PUT — khusus admin)
 formEl.addEventListener('submit', async (event) => {
   event.preventDefault();
-  feedbackEl.textContent = '';
+  if (!isAdmin) return;
 
+  feedbackEl.textContent = '';
   if (!validateTanamanForm(tanamanFields)) return;
 
   const editId = editIdEl.value;
@@ -288,8 +358,10 @@ formEl.addEventListener('submit', async (event) => {
   }
 });
 
-// 4. Handler Edit (PUT) & Hapus (DELETE)
+// 4. Handler Edit (PUT) & Hapus (DELETE — khusus admin)
 tbodyEl.addEventListener('click', async (event) => {
+  if (!isAdmin) return;
+
   const id = event.target.getAttribute('data-id');
   if (!id) return;
 
@@ -328,7 +400,7 @@ btnCancelEditEl.addEventListener('click', () => {
   feedbackEl.textContent = '';
 });
 
-// 5. Live Search Teroptimasi dengan Debounce (400ms) & Persistensi localStorage
+// 5. Live Search (Debounce 400ms), Filter & Pagination (untuk admin & user)
 const handleDebouncedSearch = debounce((keyword) => {
   currentSearch = keyword;
   saveSearchPreference(currentSearch);
@@ -367,7 +439,7 @@ document.getElementById('btn-reset').addEventListener('click', resetSearchFilter
 btnPrev.addEventListener('click', () => { if (currentPage > 1) { currentPage--; loadCatalogAsync(); } });
 btnNext.addEventListener('click', () => { currentPage++; loadCatalogAsync(); });
 
-// Inisialisasi Dashboard saat halaman pertama kali dibuka
+// Inisialisasi Tampilan sesuai Role (Admin vs User)
 const initDashboard = async () => {
   const auth = loadAuthData();
   if (!auth || !auth.token) {
@@ -375,12 +447,25 @@ const initDashboard = async () => {
     return;
   }
 
-  if (dashboardSectionEl) dashboardSectionEl.style.display = 'block';
+  dashboardSectionEl.style.display = 'block';
   userBadgeEl.textContent = `${auth.username}${auth.role ? ` (${auth.role})` : ''}`;
 
   searchInputEl.value = currentSearch;
   perPageSelectEl.value = String(perPage);
-  await loadPetaniOptionsAsync();
+
+  if (isAdmin) {
+    adminFormSectionEl.style.display = 'block';
+    thAksiEl.style.display = '';
+    catalogTitleEl.textContent = '2. Kelola Data Tanaman';
+    userReadonlyNoteEl.style.display = 'none';
+    await loadPetaniOptionsAsync();
+  } else {
+    adminFormSectionEl.style.display = 'none';
+    thAksiEl.style.display = 'none';
+    catalogTitleEl.textContent = 'Katalog Data Tanaman';
+    userReadonlyNoteEl.style.display = 'block';
+  }
+
   await loadLahanOptionsAsync();
   await loadCatalogAsync();
 };

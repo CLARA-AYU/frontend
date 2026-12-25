@@ -97,7 +97,8 @@ loginFormEl.addEventListener('submit', async (event) => {
       role: res.role || res.user?.role || 'user'
     });
 
-    window.location.href = 'index.html';
+    const role = String(loadAuthData()?.role || '').toLowerCase();
+    window.location.href = role === 'admin' ? 'index.html' : 'katalog.html';
   } catch (err) {
     loginFeedbackEl.style.color = '#b91c1c';
     loginFeedbackEl.textContent = `✖ ${err.message}`;
