@@ -59,7 +59,7 @@ btnNoticeLoginEl.addEventListener('click', () => {
 
 btnLogoutEl.addEventListener('click', () => {
   clearAuthData();
-  window.location.href = 'login.html';
+  window.location.href = 'landing.html';
 });
 
 const loadLahanOptionsAsync = async () => {

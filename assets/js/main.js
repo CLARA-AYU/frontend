@@ -112,7 +112,7 @@ const tanamanFields = {
 // Logout
 btnLogoutEl.addEventListener('click', () => {
   clearAuthData();
-  window.location.href = 'login.html';
+  window.location.href = 'landing.html';
 });
 
 // Muat opsi Petani ke dropdown Tambah Lahan (khusus admin)
