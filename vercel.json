@@ -1,7 +1,7 @@
 {
     "cleanUrls": false,
     "redirects": [
-        { "source": "/", "destination": "/login.html", "permanent": false }
+        { "source": "/", "destination": "/landing.html", "permanent": false }
     ],
     "headers": [
         {
