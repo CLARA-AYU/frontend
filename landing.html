@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Katalog Data Tanaman</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #faf7f8;
+        color: #1f2e23;
+        line-height: 1.6;
+      }
+
+      /* Skip link untuk aksesibilitas keyboard (Pertemuan 14) */
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        top: 10px;
+        background-color: #d8a7b1;
+        color: #162119;
+        padding: 10px 16px;
+        font-weight: bold;
+        text-decoration: none;
+      }
+
+      .skip-link:focus {
+        left: 16px;
+      }
+
+      /* Garis fokus saat pakai tombol Tab (Pertemuan 14) */
+      a:focus-visible {
+        outline: 3px solid #f2d0d7;
+        outline-offset: 3px;
+      }
+
+      .tentang a:focus-visible {
+        outline-color: #2d4735;
+      }
+
+      /* Header atas */
+      .site-header {
+        background-color: #162119;
+        padding: 24px 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+      }
+
+      .logo {
+        color: #ffffff;
+        font-size: 16px;
+        font-weight: bold;
+        letter-spacing: 3px;
+        text-decoration: none;
+      }
+
+      .logo span {
+        color: #d8a7b1;
+      }
+
+      .nav-menu {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 8px;
+      }
+
+      .nav-menu a {
+        color: #ffffff;
+        font-size: 14px;
+        text-decoration: none;
+        letter-spacing: 1px;
+      }
+
+      .nav-menu a:hover {
+        color: #f2d0d7;
+        text-decoration: underline;
+      }
+
+      .nav-menu a.link-login {
+        color: #f2d0d7;
+        font-weight: bold;
+        border-bottom: 1px solid #d8a7b1;
+      }
+
+      /* Bagian utama (Hero ala Zara) */
+      .hero {
+        background-color: #162119;
+        color: #ffffff;
+        min-height: 85vh;
+        padding: 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .hero-isi {
+        max-width: 650px;
+        margin-top: 40px;
+        margin-bottom: 40px;
+      }
+
+      .hero-label {
+        color: #f2d0d7;
+        font-size: 14px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 16px;
+      }
+
+      .hero h1 {
+        color: #d8a7b1;
+        font-size: 56px;
+        line-height: 1.05;
+        margin-bottom: 20px;
+      }
+
+      .hero p {
+        color: #e5e9e6;
+        font-size: 16px;
+        max-width: 480px;
+        margin-bottom: 28px;
+      }
+
+      .tombol-grup {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .btn-login {
+        display: inline-block;
+        background-color: #d8a7b1;
+        color: #162119;
+        padding: 12px 24px;
+        font-weight: bold;
+        text-decoration: none;
+        border-radius: 4px;
+      }
+
+      .btn-login:hover {
+        background-color: #f2d0d7;
+      }
+
+      .btn-info {
+        display: inline-block;
+        color: #ffffff;
+        border: 1px solid #ffffff;
+        padding: 12px 24px;
+        text-decoration: none;
+        border-radius: 4px;
+      }
+
+      .btn-info:hover {
+        background-color: #243328;
+      }
+
+      .hero-bawah {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #e5e9e6;
+        font-size: 14px;
+      }
+
+      .arrow-down {
+        color: #f2d0d7;
+        border: 1px solid #d8a7b1;
+        padding: 8px 14px;
+        border-radius: 20px;
+        text-decoration: none;
+        font-size: 16px;
+      }
+
+      /* Bagian penjelasan */
+      .tentang {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 64px 24px;
+      }
+
+      .tentang h2 {
+        font-size: 32px;
+        color: #1f2e23;
+        margin-bottom: 12px;
+      }
+
+      .intro {
+        color: #445749;
+        margin-bottom: 36px;
+        max-width: 640px;
+      }
+
+      .card-container {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 48px;
+      }
+
+      .card {
+        flex: 1;
+        min-width: 240px;
+        background-color: #ffffff;
+        border: 1px solid #d8a7b1;
+        border-top: 4px solid #7a3e4c;
+        padding: 24px;
+        border-radius: 4px;
+      }
+
+      .card h3 {
+        color: #243328;
+        margin-bottom: 8px;
+      }
+
+      .card p {
+        color: #4a594e;
+        font-size: 15px;
+      }
+
+      .info-role {
+        background-color: #243328;
+        color: #ffffff;
+        padding: 28px;
+        border-radius: 6px;
+      }
+
+      .info-role h3 {
+        color: #d8a7b1;
+        margin-bottom: 8px;
+      }
+
+      .info-role ul {
+        margin: 12px 0 20px 20px;
+      }
+
+      .info-role li {
+        margin-bottom: 6px;
+      }
+
+      /* Footer */
+      footer {
+        background-color: #162119;
+        color: #e5e9e6;
+        padding: 24px 40px;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        font-size: 14px;
+      }
+
+      footer a {
+        color: #f2d0d7;
+      }
+
+      /* Biar rapi di layar HP */
+      @media (max-width: 600px) {
+        .site-header,
+        .hero,
+        footer {
+          padding-left: 20px;
+          padding-right: 20px;
+        }
+
+        .hero h1 {
+          font-size: 38px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a href="#konten-utama" class="skip-link">Langsung ke konten utama</a>
+
+    <header class="site-header">
+      <a href="landing.html" class="logo">Juragan<span>.Tani</span></a>
+
+      <nav class="nav-menu" aria-label="Navigasi utama">
+        <a href="#tentang">Tentang</a>
+        <a href="#fitur">Fitur</a>
+        <a href="login.html" class="link-login">LOG IN</a>
+      </nav>
+    </header>
+
+    <main id="konten-utama">
+      <section class="hero" aria-labelledby="judul-utama">
+        <div class="hero-isi">
+          <p class="hero-label">Sistem Manajemen Data Lahan &amp; Tanaman</p>
+          <h1 id="judul-utama">
+            KELOLA LAHAN &amp;<br />
+            KATALOG TANAMAN
+          </h1>
+          <p>
+            Aplikasi web untuk mencatat data petani, mengelola area lahan, dan
+            menampilkan katalog tanaman sesuai hak akses admin atau pengguna.
+          </p>
+
+          <div class="tombol-grup">
+            <a href="login.html" class="btn-login">Log In Sekarang</a>
+            <a href="#tentang" class="btn-info">Penjelasan Sistem</a>
+          </div>
+        </div>
+
+        <div class="hero-bawah">
+          <span>Scroll ke bawah untuk info lengkap</span>
+          <a href="#tentang" class="arrow-down" aria-label="Lanjut ke penjelasan">
+            &#8595;
+          </a>
+        </div>
+      </section>
+
+      <section id="tentang" class="tentang" aria-labelledby="judul-tentang">
+        <h2 id="judul-tentang">Mengapa Perlu Login?</h2>
+        <p class="intro">
+          Aplikasi ini terhubung ke API backend untuk mengelola tiga data utama
+          yang saling berkaitan. Halaman login dipakai supaya setiap pengguna
+          masuk ke tampilan yang sesuai perannya.
+        </p>
+
+        <div id="fitur" class="card-container">
+          <article class="card">
+            <h3>Data Petani</h3>
+            <p>Mencatat data petani sebagai pemilik relasi utama di sistem.</p>
+          </article>
+
+          <article class="card">
+            <h3>Data Lahan</h3>
+            <p>Mengelola area lahan beserta keterkaitannya dengan petani.</p>
+          </article>
+
+          <article class="card">
+            <h3>Katalog Tanaman</h3>
+            <p>Menampilkan daftar tanaman dengan fitur pencarian yang rapi.</p>
+          </article>
+        </div>
+
+        <div class="info-role">
+          <h3>Pembagian Hak Akses</h3>
+          <p>Setelah login, sistem akan mengarahkan sesuai role akun:</p>
+          <ul>
+            <li><strong>Admin:</strong> ke dashboard untuk tambah, ubah, dan hapus data.</li>
+            <li><strong>User:</strong> ke katalog tanaman dalam mode lihat saja.</li>
+          </ul>
+          <a href="login.html" class="btn-login">Masuk ke Halaman Login</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Katalog Data Tanaman &copy; 2026</span>
+      <a href="login.html">Ke Halaman Login</a>
+    </footer>
+  </body>
+</html>
