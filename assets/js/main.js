@@ -34,7 +34,7 @@ const initialAuth = loadAuthData();
 if (!initialAuth || !initialAuth.token) {
   window.location.replace('login.html');
 } else if (String(initialAuth.role || '').toLowerCase() !== 'admin') {
-  window.location.replace('katalog.html');
+  window.location.replace('katalog_user.html');
 }
 
 const isAdmin = String(initialAuth?.role || '').toLowerCase() === 'admin';
