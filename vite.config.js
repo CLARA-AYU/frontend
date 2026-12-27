@@ -9,7 +9,7 @@ export default defineConfig({
     build: {
         rollupOptions: {
             input: {
-                landing: resolve(__dirname, 'landing.html'), // <-- tambah baris ini
+                landing: resolve(__dirname, 'landing.html'), 
                 main: resolve(__dirname, 'index.html'),
                 login: resolve(__dirname, 'login.html'),
                 katalog: resolve(__dirname, 'katalog_user.html')
